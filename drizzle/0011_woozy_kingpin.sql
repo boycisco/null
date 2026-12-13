@@ -1,0 +1,1 @@
+ALTER TABLE "quotes" ALTER COLUMN "pricing_snapshot_id" DROP NOT NULL;

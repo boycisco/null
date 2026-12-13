@@ -1,0 +1,125 @@
+/*
+ * null PWA Service Worker
+ * Strict safety rules (PWA.md):
+ * 1. NEVER cache API responses or financial routes.
+ * 2. NEVER cache checkout HTML pages (/pay/*) or merchant data HTML.
+ * 3. Cache only immutable static assets (/_next/static/*, icons, fonts) and /offline fallback.
+ * 4. Do not skipWaiting mid-session; wait for explicit SKIP_WAITING message from user.
+ */
+
+const CACHE_NAME = 'null-static-v1';
+const OFFLINE_URL = '/offline';
+
+const PRECACHE_ASSETS = [
+  OFFLINE_URL,
+  '/icon.svg',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/apple-touch-icon.png',
+];
+
+const API_PATH_PREFIXES = [
+  '/api/',
+  '/auth/',
+  '/pay/',
+  '/invoices',
+  '/merchants',
+  '/settlements',
+  '/refunds',
+  '/currencies',
+  '/tokens',
+  '/health',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(PRECACHE_ASSETS).catch(() => undefined);
+    }),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_NAME)
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+
+  // Never intercept non-GET requests (POST/PATCH/DELETE financial mutations)
+  if (request.method !== 'GET') {
+    return;
+  }
+
+  // Never intercept cross-origin requests (backend API, Solana RPC, etc.)
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  // Explicitly bypass any API / financial routes (NetworkOnly)
+  if (
+    API_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix)) ||
+    request.headers.has('Authorization')
+  ) {
+    return;
+  }
+
+  // Navigation requests: network-first, fall back ONLY to /offline page on network failure
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).catch(async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const offlineResponse = await cache.match(OFFLINE_URL);
+        return (
+          offlineResponse ||
+          new Response('Offline — please reconnect to use null.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain' },
+          })
+        );
+      }),
+    );
+    return;
+  }
+
+  // Static immutable build chunks, fonts, and icons: StaleWhileRevalidate
+  const isStaticAsset =
+    url.pathname.startsWith('/_next/static/') ||
+    /\.(?:js|css|woff2?|png|jpg|jpeg|svg|ico|webp)$/i.test(url.pathname);
+
+  if (isStaticAsset) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(request);
+        const fetchPromise = fetch(request)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200) {
+              cache.put(request, networkResponse.clone());
+            }
+            return networkResponse;
+          })
+          .catch(() => cached);
+
+        return cached || fetchPromise;
+      }),
+    );
+  }
+});

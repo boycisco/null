@@ -1,0 +1,1 @@
+ALTER TABLE "quotes" ADD COLUMN "provider_quote_json" jsonb;

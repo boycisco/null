@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #FAF9F7;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F4F2EE;
+  --color-ink: #121214;
+  --color-ink-muted: #5C5C66;
+  --color-border-hairline: #E6E3DE;
+  --color-accent: #7C3AED;
+  --color-accent-hover: #6D28D9;
+  --color-lavender: #EDE9FE;
+  --color-lavender-strong: #A78BFA;
+  --color-electric: #16A34A;
+  --color-electric-bright: #17DB5D;
+}
+
+@layer base {
+  html {
+    background-color: #FAF9F7;
+    color: #121214;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #FAF9F7;
+    color: #121214;
+    overflow-x: hidden;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Accessible focus ring on all interactive controls */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #7C3AED;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Refine Solana Wallet Adapter Modal to match null fintech palette */
+.wallet-adapter-modal-wrapper {
+  background-color: #FFFFFF !important;
+  color: #121214 !important;
+  border: 1px solid #E6E3DE !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 50px rgba(18, 18, 20, 0.14) !important;
+  font-family: var(--font-sans) !important;
+}
+
+.wallet-adapter-modal-title {
+  color: #121214 !important;
+  font-family: var(--font-serif) !important;
+  font-weight: 600 !important;
+  font-size: 1.35rem !important;
+}
+
+.wallet-adapter-modal-button-close {
+  background-color: #F4F2EE !important;
+  color: #121214 !important;
+}
+
+.wallet-adapter-modal-list .wallet-adapter-button {
+  color: #121214 !important;
+  border-radius: 10px !important;
+  font-family: var(--font-sans) !important;
+}
+
+.wallet-adapter-modal-list .wallet-adapter-button:hover {
+  background-color: #F4F2EE !important;
+}
+
+.wallet-adapter-modal-list-more {
+  color: #5C5C66 !important;
+}
+
+/* Hide scrollbar chrome — the page itself scrolls normally, but the browser
+   scrollbar gutter is hidden for a cleaner, app-like feel. */
+html,
+body {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none; /* WebKit (Chrome, Safari, Edge) */
+}
+
+/* Hide the native scrollbar on containers where a visible scrollbar would
+ * be visually distracting (dashboard tables, filter pill rows). Scrolling
+ * still works via wheel, trackpad, and keyboard — only the browser chrome
+ * is hidden. Widely-used dashboard convention (Stripe, Linear, Mercury). */
+.no-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera, Edge */
+  width: 0;
+  height: 0;
+}

@@ -1,0 +1,1 @@
+ALTER TABLE "invoices" ADD COLUMN "settlement_network" varchar(30) NOT NULL;

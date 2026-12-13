@@ -1,0 +1,6 @@
+{
+  "name": "null",
+  "description": "Global, non-custodial Solana checkout infrastructure. Merchants price locally, customers pay with crypto, and merchants receive USDC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

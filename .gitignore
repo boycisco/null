@@ -1,0 +1,24 @@
+﻿node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+coverage/
+tmp.txt
+
+# Audit scaffolding artifacts (from the remediation workflow)
+aud-*-bundle*.txt
+audit-critical-bundle*.txt
+high-*-bundle*.txt
+check-*.mjs
+diag-*.mjs
+vitest-results.json
+
+# internal docs (local-only)
+/docs/
+# paused demo (local-only)
+/app/demo/
+/app/web/HANDOFF.md
+/handoff/

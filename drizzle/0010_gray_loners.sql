@@ -1,0 +1,1 @@
+ALTER TABLE "invoices" ALTER COLUMN "merchant_settlement_wallet" DROP NOT NULL;

@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:19
+    restart: always
+    environment:
+      POSTGRES_USER: nulluser
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: null_dev
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+volumes:
+  postgres_data:
